@@ -1,4 +1,4 @@
-const BASE_URL = "https://cdn.jsdelivr.net/gh/fawazahmed0/currency-api@1/latest/currencies";
+const BASE_URL = "https://open.er-api.com/v6/latest"; // No API key needed
 const dropdown = document.querySelectorAll(".dropdown select");
 const btn = document.querySelector ("form button");
 const fromCurr=document.querySelector(".from select");
@@ -24,21 +24,35 @@ for(let select of dropdown) {
         updateFlag(evt.target);
     });
 }
+
+
 const updateExchangeRate =  async () =>{
     let amount = document.querySelector(".amount input");
-    let amtVal=amount.value;
-    console.log(amtVal);
-    if(amtVal === "" || amtVal < 1){
+    let amtVal = amount.value;
+
+    if (amtVal === "" || amtVal < 1) {
         amtVal = 1;
-        amount.value = 1;
+        amount.value = "1";
     }
-    console.log(fromCurr.value, toCurr.value);
-    const URL = `${BASE_URL}/${fromCurr.value.toLowerCase()}/${toCurr.value.toLowerCase()}.json`;
-    let response= await fetch(URL);
-    let data=await response.json();
-    let rate =data[toCurr.value.toLowercase()];
-    let finalAmount= amtVal * rate;
-    msg.innerText = `${amtVal} ${fromCurr.value} = ${finalAmount} ${toCurr.value}`;
+
+    const URL = `${BASE_URL}/${fromCurr.value}`;
+    
+    try {
+        msg.innerText = "Fetching rates...";
+        let response = await fetch(URL);
+        let data = await response.json();
+        
+        if (data.result === "success") {
+        let rate = data.rates[toCurr.value];
+        let finalAmount = (amtVal * rate).toFixed(2);
+        msg.innerText = `${amtVal} ${fromCurr.value} = ${finalAmount} ${toCurr.value}`;
+        } else {
+        throw new Error(data["error-type"] || "Failed to fetch rates");
+        }
+    } catch (error) {
+        console.error("Error:", error);
+        msg.innerText = "Error fetching data. Try again later.";
+    }
 }
 
 const updateFlag = (element) => {

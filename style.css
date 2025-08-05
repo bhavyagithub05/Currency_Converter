@@ -63,6 +63,7 @@ form input{
 }
 .msg {
     margin:2rem 0 2rem 0;
+    text-align: center;
 }
 form button {
     height:3rem;
